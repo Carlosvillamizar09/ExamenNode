@@ -2,6 +2,8 @@
 const inquirer = require('inquirer');
 const chalk = require('chalk');
 const dayjs = require('dayjs');
+const { Timestamp } = require('mongodb');
+clientes = [];
 
 async function mainMenu(services) {
   const choices = [
@@ -22,6 +24,7 @@ async function mainMenu(services) {
     { name: '15. Registrar progreso', value: 'register_progress' },
     { name: '16. Ver progreso cronológico', value: 'view_progress' },
     { name: '17. Consultar balance', value: 'get_balance' },
+    { name: '18. Guardar backup de clientes', value: 'backup'},
     { name: '0. Salir', value: 'exit' }
   ];
 
@@ -839,8 +842,23 @@ async function mainMenu(services) {
           }
           break;
         }
-
-
+        // ================== BACKUP DE CLIENTES ==================
+        case 'backup': {
+          const clients = await services.clientService.listClients();
+          if (clients.length === 0) {
+            console.log(chalk.yellow('⚠️ No hay clientes registrados.'));
+          } else {
+            console.log(chalk.green('\n=== LISTA DE CLIENTES ==='));
+            clients.forEach((c, i) => {
+              clientes.push( 
+                `${i + 1}. ${c.name} (${c.age} años) - Email: ${c.contact?.email || 'N/A'}`
+              );
+            });
+          }
+          fs.writeFile('/backups' , clientes) 
+          break;
+        }
+        
         // ================== SALIR ==================
         case 'exit': {
           console.log(chalk.red('👋 Saliendo de la aplicación...'));
